@@ -1,0 +1,17 @@
+.gradle/
+build/
+run/
+runs/
+out/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+*.log
+*.class
+__pycache__/
+.env
+.env.*
+.DS_Store

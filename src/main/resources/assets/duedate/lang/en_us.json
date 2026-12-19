@@ -1,0 +1,13 @@
+{
+ "item.duedate.ledger": "Due Date Ledger",
+ "key.duedate.ledger": "Open the Due Date ledger",
+ "key.categories.duedate": "Due Date",
+ "duedate.configuration.title": "Due Date Settings",
+ "duedate.configuration.section.duedate.client.toml": "Display (just you)",
+ "duedate.configuration.section.duedate.client.toml.title": "Display",
+ "duedate.configuration.countdownChip": "Countdown in the corner",
+ "duedate.configuration.screenEffects": "Screen flash",
+ "duedate.configuration.screenEffects.tooltip": "Flash the screen edges red on urgent warnings.",
+ "duedate.configuration.popups": "Pop-ups",
+ "duedate.configuration.popups.tooltip": "ALL, URGENT (1 day left, final hours, overdue, game over) or OFF."
+}

@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="duedate"
+version="1.4.1"
+displayName="Due Date"
+authors="Pumpkyy"
+description='''Your world owes emeralds. Pay each bill before its due date, or face the consequences. The bills keep growing.'''
+[[dependencies.duedate]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.duedate]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.duedate]]
+modId="bento"
+type="optional"
+versionRange="[1.5,)"
+ordering="AFTER"
+side="BOTH"
