@@ -26,7 +26,11 @@ public class CozyButton extends AbstractButton {
     private final Runnable action;
     public Style style;
     public ItemStack icon = ItemStack.EMPTY;
-    private long pressedAt = -1000;
+    int iconGap=2;
+    // Keep the press alive when a packet or a tab switch rebuilds this widget.
+    private static java.lang.ref.WeakReference<Object> pressedScreen = new java.lang.ref.WeakReference<>(null);
+    private static int pressX, pressY, pressW, pressH;
+    private static long pressedAt = -1000;
     public boolean selected;
 
     public CozyButton(int x, int y, int w, int h, Component label, Style style, Runnable action) {
@@ -38,7 +42,12 @@ public class CozyButton extends AbstractButton {
     public CozyButton icon(ItemStack s) { icon = s; return this; }
 
     @Override
+    public void playDownSound(net.minecraft.client.sounds.SoundManager manager) { UiPops.press(); }
+
+    @Override
     public void onPress() {
+        pressedScreen = new java.lang.ref.WeakReference<>(Minecraft.getInstance().screen);
+        pressX=getX(); pressY=getY(); pressW=width; pressH=height;
         pressedAt = Util.getMillis();
         action.run();
     }
@@ -50,16 +59,20 @@ public class CozyButton extends AbstractButton {
         int fill = s != null ? s.fill : Cozy.GREY, hi = s != null ? s.hi : Cozy.GREY_HI, lo = s != null ? s.lo : Cozy.GREY_LO;
         int txt = s != null ? s.text : 0xFFF1E8DE;
         if (selected) { fill = Cozy.WOOD; hi = Cozy.WOOD_HI; lo = Cozy.WOOD_LO; txt = Cozy.TEXT_LIGHT; }
+        UiPops.hover(getX(),getY(),active && isHovered());
         boolean hover = active && isHoveredOrFocused();
-        float t = (Util.getMillis() - pressedAt) / 160f;
-        float squash = t < 1 ? (float) Math.sin(t * Math.PI) : 0;
+        boolean pressed = pressedScreen.get()==Minecraft.getInstance().screen
+            && getX()==pressX && getY()==pressY && width==pressW && height==pressH;
+        float t = pressed ? (Util.getMillis()-pressedAt)/330f : 1;
+        float squash = t>=1 ? 0 : t<0.22f ? (float)Math.sin(t*Math.PI/0.44)
+            : (float)(Math.cos((t-.22)*Math.PI*4.5)*Math.pow((1-t)/.78,2));
         int lift = hover && t >= 1 ? 1 : 0;
         int x = getX(), y = getY() - lift, w = width, h = height;
 
         g.pose().pushPose();
         float cx = x + w / 2f, cy = y + h;
         g.pose().translate(cx, cy, 0);
-        g.pose().scale(1 + 0.06f * squash, 1 - 0.12f * squash, 1);
+        g.pose().scale(1 + Math.min(.09f, 2f/w) * squash, 1 - .21f * squash, 1);
         g.pose().translate(-cx, -cy, 0);
 
         Cozy.round(g, x, y + 1 + lift, w, h, 0x30000000);
@@ -69,21 +82,23 @@ public class CozyButton extends AbstractButton {
         g.fill(x + 3, y + 2, x + w - 3, y + 3, hi);
 
         int textW = font.width(getMessage());
-        int iconW = icon.isEmpty() ? 0 : 12;
-        float scale = Math.min(1f, (w - iconW - 6f) / Math.max(1, textW));
-        int tx = x + (w - Math.round(textW * scale) - iconW) / 2 + iconW;
-        int ty = y + (h - 4) / 2 - 3;
-        if (!icon.isEmpty()) {
+        int iconW = icon.isEmpty() ? 0 : textW==0 ? 11 : 11+iconGap;
+        if(textW+iconW>w-5 && textW>0) iconW=0;
+        float fit=Math.min(1f,(w-4f)/Math.max(1,textW+iconW));
+        g.pose().translate(cx, y+h/2f,0);
+        g.pose().scale(fit,fit,1);
+        g.pose().translate(-cx,-y-h/2f,0);
+        int tx = x + (w - textW - iconW) / 2 + iconW;
+        int ty = y + (h - 3) / 2 - 3;
+        if (iconW>0) {
             g.pose().pushPose();
-            g.pose().translate(tx - 13, ty - 1, 0);
+            g.pose().translate(textW==0 ? x+(w-11)/2f : tx-iconW, y+(h-13)/2f, 0);
             g.pose().scale(0.6875f, 0.6875f, 1);
             g.renderItem(icon, 0, 0);
             g.pose().popPose();
         }
-        g.pose().translate(tx, ty + (1-scale)*4, 0);
-        g.pose().scale(scale,scale,1);
-        if (s != null && s.shadow) g.drawString(font, getMessage(), 1, 1, Cozy.darken(lo, 0.25f), false);
-        g.drawString(font, getMessage(), 0, 0, txt, false);
+        if (s != null && s.shadow) g.drawString(font, getMessage(), tx + 1, ty + 1, Cozy.darken(lo, 0.25f), false);
+        g.drawString(font, getMessage(), tx, ty, txt, false);
         g.pose().popPose();
     }
 

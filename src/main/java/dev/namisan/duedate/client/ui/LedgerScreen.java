@@ -186,7 +186,7 @@ public class LedgerScreen extends Screen {
         Cozy.popIn(g, openedAt, x0 + W / 2, y0 + H / 2);
         Cozy.wood(g, x0, y0, W, H);
         g.pose().pushPose();
-        g.pose().translate(x0 + 10, y0 + 9, 0);
+        g.pose().translate(x0 + 10, y0 + 10, 0);
         g.renderItem(new ItemStack(Items.CLOCK), 0, 0);
         g.pose().popPose();
         Cozy.title(g, font, "Due Date", x0 + 30, y0 + 10);
@@ -269,16 +269,23 @@ public class LedgerScreen extends Screen {
         int target = d.getInt("Target"), paid = Math.min(d.getInt("Paid"), target);
         int rx = cx + 150;
         Cozy.text(g, font, "Paid", rx, cy + 6, Cozy.TEXT_SOFT);
-        g.pose().pushPose();
-        g.pose().translate(rx, cy + 17, 0);
-        g.pose().scale(2, 2, 1);
-        String ps = paid + "";
-        Cozy.text(g, font, ps, 0, 0, Cozy.TEXT);
-        g.pose().popPose();
-        Cozy.text(g, font, "/ " + target, rx + font.width(ps) * 2 + 4, cy + 25, Cozy.TEXT_SOFT);
-        Cozy.gem(g, rx + font.width(ps) * 2 + 8 + font.width("/ " + target), cy + 26);
+        String ps=Integer.toString(paid), goal="/"+target;
+        float scale=Math.min(2f,(112f-font.width(goal))/Math.max(1,font.width(ps)));
+        if(scale<1f) {
+            fit(g,ps+goal,rx,cy+25,111,Cozy.TEXT);
+            Cozy.gem(g,rx+115,cy+26);
+        } else {
+            g.pose().pushPose();
+            g.pose().translate(rx,cy+33-8*scale,0);
+            g.pose().scale(scale,scale,1);
+            Cozy.text(g,font,ps,0,0,Cozy.TEXT);
+            g.pose().popPose();
+            int slash=rx+Math.round(font.width(ps)*scale)+1;
+            Cozy.text(g,font,goal,slash,cy+25,Cozy.TEXT_SOFT);
+            Cozy.gem(g,slash+font.width(goal)+3,cy+26);
+        }
         Cozy.well(g, rx, cy + 37, 122, 8, Cozy.CREAM_LO);
-        int pw = (int) (118 * paid / (float) Math.max(1, target));
+        int pw = (int) (118f * paid / (float) Math.max(1, target));
         if (pw > 0) Cozy.round(g, rx + 2, cy + 39, pw, 4, Cozy.GREEN);
 
         int need = Math.max(0, target - paid);
@@ -288,7 +295,7 @@ public class LedgerScreen extends Screen {
         String p = d.getString("Punishment");
         String status = switch (p) {
             case "GAME_OVER" -> "Miss it: GAME OVER";
-            case "STRIKES" -> "Strikes: " + d.getInt("Strikes") + " / " + d.getInt("MaxStrikes");
+            case "STRIKES" -> "Strikes: " + d.getInt("Strikes") + "/" + d.getInt("MaxStrikes");
             case "DEBT" -> d.getBoolean("InDebt") ? "In debt: weakened until paid" : "Miss it: debt + 50% interest";
             default -> "No punishment";
         };
@@ -308,8 +315,8 @@ public class LedgerScreen extends Screen {
             CompoundTag b = h.getCompound(h.size() - 1 - i);
             int y = cy + 18 + i * 12;
             Cozy.round(g, cx + 4, y, 160, 11, i % 2 == 0 ? Cozy.CREAM_LO : Cozy.CREAM_HI);
-            Cozy.text(g, font, "#" + b.getInt("Term"), cx + 8, y + 2, Cozy.TEXT_SOFT);
-            Cozy.text(g, font, b.getInt("Paid") + " / " + b.getInt("Target"), cx + 36, y + 2, Cozy.TEXT);
+            fit(g,"#"+b.getInt("Term"),cx+8,y+2,25,Cozy.TEXT_SOFT);
+            fit(g,b.getInt("Paid")+"/"+b.getInt("Target"),cx+36,y+2,81,Cozy.TEXT);
             String mark = b.getBoolean("Met") ? "PAID" : "MISSED";
             Cozy.text(g, font, mark, cx + 160 - font.width(mark) - 4, y + 2, b.getBoolean("Met") ? Cozy.GREEN_LO : Cozy.RED_LO);
         }
@@ -338,14 +345,14 @@ public class LedgerScreen extends Screen {
     private void team(GuiGraphics g, CompoundTag d) {
         int cx = x0 + 10, cy = y0 + 58;
         Cozy.text(g, font, "Who paid most", cx + 8, cy + 6, Cozy.TEXT);
-        Cozy.text(g, font, "this run", x0 + W - 112, cy + 6, Cozy.TEXT_SOFT);
-        Cozy.text(g, font, "all time", x0 + W - 58, cy + 6, Cozy.TEXT_SOFT);
+        int runX=cx+186, allX=cx+246;
+        Cozy.center(g, font, "This run", runX, cy + 6, Cozy.TEXT_SOFT);
+        Cozy.center(g, font, "All time", allX, cy + 6, Cozy.TEXT_SOFT);
         ListTag b = d.getList("Board", Tag.TAG_COMPOUND);
         if (b.isEmpty()) {
             Cozy.text(g, font, "Nobody has paid yet. Be the first!", cx + 8, cy + 26, Cozy.TEXT_SOFT);
             return;
         }
-        long top = Math.max(1, b.getCompound(0).getLong("Run"));
         int[] medal = {Cozy.GOLD, 0xFFC8CDD4, 0xFFD08A52};
         int[] medalLo = {Cozy.GOLD_LO, 0xFF8E959E, 0xFF9A5C30};
         for (int i = 0; i < b.size(); i++) {
@@ -369,14 +376,14 @@ public class LedgerScreen extends Screen {
                 nx += 16;
             }
             Cozy.round(g, nx, y + 7, 5, 5, r.getBoolean("Online") ? Cozy.GREEN : Cozy.GREY);
-            Cozy.text(g, font, font.plainSubstrByWidth(r.getString("Name") + (me ? " (you)" : ""), 90), nx + 8, y + 6, Cozy.TEXT);
-            // share bar under the name
-            int bw = (int) (70 * r.getLong("Run") / (double) top);
-            if (bw > 0) g.fill(nx + 8, y + 15, nx + 8 + bw, y + 17, i < 3 ? medalLo[i] : Cozy.TEAL_HI);
-            String run = String.format("%,d", r.getLong("Run")), all = String.format("%,d", r.getLong("All"));
-            Cozy.text(g, font, run, x0 + W - 112, y + 6, Cozy.TEXT);
-            Cozy.text(g, font, all, x0 + W - 58, y + 6, Cozy.TEXT_SOFT);
+            fit(g,r.getString("Name")+(me?" (you)":""),nx+8,y+6,cx+146-nx,Cozy.TEXT);
+            centeredFit(g,String.format("%,d",r.getLong("Run")),runX,y+6,55,Cozy.TEXT);
+            centeredFit(g,String.format("%,d",r.getLong("All")),allX,y+6,55,Cozy.TEXT_SOFT);
         }
+    }
+
+    private void centeredFit(GuiGraphics g,String text,int middle,int y,int width,int color) {
+        fit(g,text,middle-Math.min(width,font.width(text))/2,y,width,color);
     }
 
     // Keep the text inside its own column, even with a wider resource-pack font.
@@ -473,22 +480,31 @@ public class LedgerScreen extends Screen {
         try { p = DueData.Punishment.valueOf(d.getString("Punishment")); } catch (Exception e) { p = DueData.Punishment.STRIKES; }
         row(g, cy + 78, "If you miss it", p.label);
         if (p == DueData.Punishment.STRIKES) row(g, cy + 94, "Strikes allowed", d.getInt("MaxStrikes") + "");
-        Cozy.text(g, font, font.plainSubstrByWidth(p.help, W - 36), cx + 8, cy + 112, Cozy.TEXT_SOFT);
-        int[] pv = d.getIntArray("Preview");
-        StringBuilder sb = new StringBuilder("Bills: ");
-        for (int v : pv) sb.append(String.format("%,d", v)).append(", ");
-        sb.append("...");
-        Cozy.text(g, font, font.plainSubstrByWidth(sb.toString(), W - 140), cx + 8, cy + 135, Cozy.TEAL);
-        if (!d.getBoolean("Manage")) Cozy.text(g, font, "Host or op only.", cx + 8, cy + 124, Cozy.RED_LO);
-        else if (d.getBoolean("Started")) Cozy.text(g,font,"Restart: "+Restart.NAMES[d.getInt("RestartMode")],cx+8,cy+124,Cozy.TEXT_SOFT);
+        String note=switch(p) {
+            case STRIKES -> "One strike per miss. Last strike ends the game.";
+            case DEBT -> "Unpaid + 50% rolls over. Weakness until paid.";
+            case GAME_OVER -> "One miss turns everyone into spectators.";
+            case NONE -> "No penalty. Bills still grow.";
+        };
+        Cozy.round(g,cx+6,cy+110,268,14,Cozy.CREAM_LO);
+        centeredFit(g,note,cx+140,cy+113,258,Cozy.TEXT);
+        String hint=!d.getBoolean("Manage") ? "Host or op only" :
+            "Restart · "+Restart.NAMES[d.getInt("RestartMode")];
+        fit(g,"Bills 1–3",cx+7,cy+127,54,Cozy.TEAL);
+        fit(g,hint,cx+66,cy+127,106,Cozy.TEXT_SOFT);
+        int[] pv=d.getIntArray("Preview");
+        for(int i=0;i<Math.min(3,pv.length);i++){
+            int left=cx+6+i*56;
+            Cozy.round(g,left,cy+138,52,12,Cozy.CREAM_HI);
+            centeredFit(g,String.format("%,d",pv[i]),left+26,cy+140,48,Cozy.TEAL);
+        }
     }
 
     private void row(GuiGraphics g, int y, String label, String value) {
         Cozy.text(g, font, label, x0 + 18, y + 3, Cozy.TEXT);
         int bx = x0 + W - 112;
         Cozy.round(g, bx + 24, y, 48, 14, Cozy.CREAM_HI);
-        String v = font.plainSubstrByWidth(value, 46);
-        Cozy.center(g, font, v, bx + 48, y + 3, Cozy.TEXT);
+        centeredFit(g,value,bx+48,y+3,44,Cozy.TEXT);
     }
 
     @Override public boolean isPauseScreen() { return false; }

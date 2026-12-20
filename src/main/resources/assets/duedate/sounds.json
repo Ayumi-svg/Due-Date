@@ -1,0 +1,32 @@
+{
+  "ui.hover1": {
+    "sounds": [
+      "duedate:ui/hover_01"
+    ]
+  },
+  "ui.hover2": {
+    "sounds": [
+      "duedate:ui/hover_02"
+    ]
+  },
+  "ui.hover3": {
+    "sounds": [
+      "duedate:ui/hover_03"
+    ]
+  },
+  "ui.press1": {
+    "sounds": [
+      "duedate:ui/press_01"
+    ]
+  },
+  "ui.press2": {
+    "sounds": [
+      "duedate:ui/press_02"
+    ]
+  },
+  "ui.press3": {
+    "sounds": [
+      "duedate:ui/press_03"
+    ]
+  }
+}

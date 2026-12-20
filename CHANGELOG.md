@@ -1,5 +1,9 @@
 # Development history
 
+## 1.4.2
+
+Added varied button sounds and a spring animation. Aligned Team totals, removed the name underline and grouped the first three bill amounts on Rules. Tightened fractions and kept large payments inside the ledger.
+
 ## 1.4.1
 
 Improved restart rule descriptions, visual grouping and spacing in the ledger.

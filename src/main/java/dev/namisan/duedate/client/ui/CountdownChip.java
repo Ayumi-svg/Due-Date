@@ -54,7 +54,7 @@ public final class CountdownChip {
         g.pose().translate(-(x + w / 2f), -(y + h / 2f), 0);
         Cozy.panel(g, x, y, w, h, fill, hi, lo);
         g.pose().pushPose();
-        g.pose().translate(x + 4, y + 4, 0);
+        g.pose().translate(x + 4, y + 3, 0);
         g.pose().scale(0.75f, 0.75f, 1);
         g.renderItem(new ItemStack(Items.CLOCK), 0, 0);
         g.pose().popPose();
@@ -64,7 +64,7 @@ public final class CountdownChip {
         String amt = paid + "/" + target;
         g.drawString(font, amt, x + w - 6 - font.width(amt), y + 5, txt, false);
         Cozy.well(g, x + 5, y + 17, w - 10, 6, Cozy.darken(fill, 0.25f));
-        int bw = (int) ((w - 14) * paid / (float) Math.max(1, target));
+        int bw = (int) ((w - 14f) * paid / (float) Math.max(1, target));
         if (bw > 0) g.fill(x + 7, y + 19, x + 7 + bw, y + 21, Cozy.GREEN_HI);
         g.pose().popPose();
     }

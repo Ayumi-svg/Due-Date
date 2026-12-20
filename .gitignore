@@ -1,5 +1,8 @@
 .gradle/
-build/
+/build/*
+!/build/libs/
+/build/libs/*
+!/build/libs/duedate-neoforge-1.21.1-1.4.2.jar
 run/
 runs/
 out/

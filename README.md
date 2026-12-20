@@ -1,12 +1,14 @@
 # Due Date (NeoForge 1.21.1)
 
-**1.4.1 · Pumpkyy · All Rights Reserved**
+**1.4.2 · Pumpkyy · All Rights Reserved**
 
 Your world owes emeralds. Pay each bill before its due date, or face the consequences.
 Every bill is bigger than the last, forever. Works on its own; with **Bento** installed you can
 pay straight from your shop's till.
 
 Works independently. For a shop economy with recurring bills, pair it with [Bento](https://github.com/Ayumi-svg/Bento).
+[Team standings](docs/team.png) · [Rules preview](docs/rules.png)
+
 
 [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -67,17 +69,17 @@ pop-up shows the moment you beat it. Single bills are capped at 1,000,000,000.
 Days are Minecraft days (sleeping skips time, so it counts).
 
 ## Planned first public release
-Due Date 1.4.1 by Pumpkyy. All Rights Reserved. See LICENSE.
+Due Date 1.4.2 by Pumpkyy. All Rights Reserved. See LICENSE.
 Feedback and ideas for future updates are welcome.
 
 ## Development
 Use JDK 21 and run ./gradlew build (Windows gradlew.bat build).
 The libs directory contains Bento 1.5.0 for compilation only. Players can use Due Date alone.
 Run ./gradlew runGameTestServer with an empty run/mods directory for standalone tests.
-To test integration, copy the Bento 1.8.2 JAR to run/mods and run the same task again.
+To test integration, copy the Bento 1.12.2 JAR to run/mods and run the same task again.
 The public upload is the Due Date JAR in build/libs.
 
-## Pairing Due Date 1.4.1 with Bento 1.8.2
+## Pairing Due Date 1.4.2 with Bento 1.12.2
 
 Back up your save and replace older JARs. Use Minecraft 1.21.1, NeoForge 21.1.268 and Java 21. Install the same versions on client and server. Each mod also runs alone.
 
