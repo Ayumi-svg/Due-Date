@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="duedate"
-version="1.4.2"
+version="1.4.3"
 displayName="Due Date"
 authors="Pumpkyy"
 description='''Your world owes emeralds. Pay each bill before its due date, or face the consequences. The bills keep growing.'''

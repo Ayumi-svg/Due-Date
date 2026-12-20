@@ -2,7 +2,7 @@
 /build/*
 !/build/libs/
 /build/libs/*
-!/build/libs/duedate-neoforge-1.21.1-1.4.2.jar
+!/build/libs/duedate-neoforge-1.21.1-1.4.3.jar
 run/
 runs/
 out/

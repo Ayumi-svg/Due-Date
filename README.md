@@ -1,20 +1,20 @@
 # Due Date (NeoForge 1.21.1)
 
-**1.4.2 · Pumpkyy · All Rights Reserved**
+**1.4.3 · Pumpkyy · All Rights Reserved**
 
 Your world owes emeralds. Pay each bill before its due date, or face the consequences.
 Every bill is bigger than the last, forever. Works on its own; with **Bento** installed you can
 pay straight from your shop's till.
 
 Works independently. For a shop economy with recurring bills, pair it with [Bento](https://github.com/Ayumi-svg/Bento).
-[Team standings](docs/team.png) · [Rules preview](docs/rules.png)
+[Team standings](docs/team.png) · [Rules preview](docs/rules.png) · [Display](docs/display.png) · [Bill](docs/bill.png) · [Restart](docs/restart.png)
 
 
 [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Getting started
 1. Press **K** (or use a **Due Date Ledger**: book + emerald + paper, or `/duedate`).
-2. On the **Rules** tab pick a preset or set your own numbers, then press **Start!**
+2. On the **Rules** tab pick a preset or set your own numbers, then open **Restart** and choose **Start challenge**
    (only the host of a single-player/LAN world, or an op, can change rules).
 3. Earn emeralds and pay on the **Bill** tab: Pay 1 / 10 / 64 / all, or "Pay from shop till"
    when you stand near a Bento register. Emerald blocks count as 9. `/duedate pay` pays everything you carry.
@@ -69,7 +69,7 @@ pop-up shows the moment you beat it. Single bills are capped at 1,000,000,000.
 Days are Minecraft days (sleeping skips time, so it counts).
 
 ## Planned first public release
-Due Date 1.4.2 by Pumpkyy. All Rights Reserved. See LICENSE.
+Due Date 1.4.3 by Pumpkyy. All Rights Reserved. See LICENSE.
 Feedback and ideas for future updates are welcome.
 
 ## Development
@@ -79,13 +79,18 @@ Run ./gradlew runGameTestServer with an empty run/mods directory for standalone 
 To test integration, copy the Bento 1.12.2 JAR to run/mods and run the same task again.
 The public upload is the Due Date JAR in build/libs.
 
-## Pairing Due Date 1.4.2 with Bento 1.12.2
+## Pairing Due Date 1.4.3 with Bento 1.12.2
 
 Back up your save and replace older JARs. Use Minecraft 1.21.1, NeoForge 21.1.268 and Java 21. Install the same versions on client and server. Each mod also runs alone.
 
 ## Choose your rules
 
 Open the ledger with K. The host or an operator sets bills under Rules, then opens Restart to choose a policy. Everyone shares the result. Existing saves default to Forgiving. For an ongoing Forgiving run, Shift-click Reset under Rules only if you want to end the current run and set up a new one.
+
+Bill 1, Bill 2 and Bill 3 preview base amounts without unpaid balances. Hosts and operators can edit ordinary rules during play. Amounts and deadlines already issued stay in place. Changes to missed-payment penalties can affect the current bill.
+
+On **Restart**, Shift-click a policy or Custom switch to change future bankruptcy terms without resetting progress. Changes apply to everyone. No restarts can only be chosen before starting and stays locked for that run. Pending settlements and recovery also lock policy changes.
+
 
 Unless you choose No restarts, the bill rules determine when Game Over occurs. Choose Game Over or Strikes to trigger bankruptcy. Debt and tracking alone do not trigger it.
 
@@ -109,7 +114,7 @@ After a loss, open Restart to review the settlement. Stay in spectator mode by l
 - Staff quit clears hired cashiers, waiters and their outstanding wage debt. They can be rehired. Stored or unloaded registers reconcile when active again.
 - Sales 20% sends one emerald per five earned across shops to the shared bill, retaining fractional progress. A sale of 30 puts 24 in the till and 6 toward the bill.
 
-Three consecutive on-time bills end recovery and reset escalation. A miss breaks the streak. Recovery does not return seized items or rehire staff. Shop effects require Bento. The bankruptcy policy stays fixed during a run. For penalty runs the manual reset becomes available after recovery.
+Three consecutive on-time bills end recovery and reset escalation. A miss breaks the streak. Recovery does not return seized items or rehire staff. Shop effects require Bento. For penalty runs the manual reset becomes available after recovery.
 
 ## Quick playtest
 

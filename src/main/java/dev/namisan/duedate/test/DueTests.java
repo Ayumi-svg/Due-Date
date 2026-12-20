@@ -1,5 +1,6 @@
 package dev.namisan.duedate.test;
 
+import dev.namisan.duedate.Restart;
 import dev.namisan.duedate.DueData;
 import dev.namisan.duedate.DueDate;
 import dev.namisan.duedate.DueLogic;
@@ -210,6 +211,30 @@ public class DueTests {
         DueLogic.onJoin(observer);
         h.assertTrue(p.gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "restart restores previous mode");
         h.assertTrue(observer.gameMode.getGameModeForPlayer() == GameType.SPECTATOR, "unrelated spectators stay spectators");
+        h.succeed();
+    }
+
+    @GameTest(template="floor",batch="dd_edit_restart",timeoutTicks=40)
+    public static void changeRestartDuringRun(GameTestHelper h) {
+        var d=fresh(h,DueData.PRESETS[1]);
+        long deadline=d.deadline;
+        int target=d.target;
+        d.paid=7;
+        d.restart.configure(d,1);
+        h.assertTrue(d.restart.mode==1 && d.restart.enabled(Restart.DEBT),"standard");
+        d.restart.configure(d,Restart.FOREVER);
+        h.assertTrue(d.restart.mode==1,"cannot enable permanent loss mid-run");
+        d.restart.configure(d,Restart.CUSTOM);
+        d.restart.configure(d,11);
+        h.assertTrue(d.restart.enabled(Restart.POCKETS) && d.deadline==deadline && d.target==target && d.paid==7,"custom kept bill");
+        d.restart.recovery=true;
+        d.restart.configure(d,0);
+        h.assertTrue(d.restart.mode==Restart.CUSTOM,"recovery protected");
+        d.restart.recovery=false;
+        d.gameOver=true;
+        d.restart.configure(d,0);
+        h.assertTrue(d.restart.mode==Restart.CUSTOM,"settlement protected");
+        d.gameOver=false;
         h.succeed();
     }
 

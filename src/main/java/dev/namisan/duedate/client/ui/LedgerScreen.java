@@ -57,19 +57,21 @@ public class LedgerScreen extends Screen {
         gear.icon(new ItemStack(Items.COMPARATOR));
         addRenderableWidget(gear);
         if (display) {
-            int px = x0 + (W - 190) / 2, py = y0 + 70;
-            var cfg = dev.namisan.duedate.ClientConfig.class;
+            int px=x0+28, py=y0+42;
+
             var mode = dev.namisan.duedate.ClientConfig.POPUPS.get();
-            addRenderableWidget(new CozyButton(px + 98, py + 24, 84, 14, Component.literal(mode.label()),
+            addRenderableWidget(new CozyButton(px+138,py+32,94,18, Component.literal(mode.label()),
                     mode == dev.namisan.duedate.ClientConfig.PopupMode.OFF ? CozyButton.Style.CREAM : CozyButton.Style.GREEN, () -> {
                 var next = dev.namisan.duedate.ClientConfig.PopupMode.values()[(mode.ordinal() + 1) % 3];
                 dev.namisan.duedate.ClientConfig.POPUPS.set(next); dev.namisan.duedate.ClientConfig.SPEC.save(); rebuild(); }));
             boolean chip = dev.namisan.duedate.ClientConfig.CHIP.get();
-            addRenderableWidget(new CozyButton(px + 98, py + 42, 84, 14, Component.literal(chip ? "On" : "Off"), chip ? CozyButton.Style.GREEN : CozyButton.Style.CREAM, () -> {
+            addRenderableWidget(new CozyButton(px+138,py+56,94,18, Component.literal(chip ? "On" : "Off"), chip ? CozyButton.Style.GREEN : CozyButton.Style.CREAM, () -> {
                 dev.namisan.duedate.ClientConfig.CHIP.set(!chip); dev.namisan.duedate.ClientConfig.SPEC.save(); rebuild(); }));
             boolean fx = dev.namisan.duedate.ClientConfig.SCREEN_EFFECTS.get();
-            addRenderableWidget(new CozyButton(px + 98, py + 60, 84, 14, Component.literal(fx ? "On" : "Off"), fx ? CozyButton.Style.GREEN : CozyButton.Style.CREAM, () -> {
+            addRenderableWidget(new CozyButton(px+138,py+80,94,18, Component.literal(fx ? "On" : "Off"), fx ? CozyButton.Style.GREEN : CozyButton.Style.CREAM, () -> {
                 dev.namisan.duedate.ClientConfig.SCREEN_EFFECTS.set(!fx); dev.namisan.duedate.ClientConfig.SPEC.save(); rebuild(); }));
+            addRenderableWidget(new CozyButton(px+77,py+135,90,18,Component.literal("Done"),
+                CozyButton.Style.GREEN,()->showDisplay(false)));
             return;
         }
         String[] tabs = {"Bill","History","Team","Rules","Restart"};
@@ -87,19 +89,20 @@ public class LedgerScreen extends Screen {
         if (tab==4) {
             addRenderableWidget(new CozyButton(cx+186,cy+22,87,17,Component.literal(records?"Back":"Loss record"),
                 CozyButton.Style.WOOD,()->{records=!records;rebuild();}));
-            boolean edit=!records && manage && !started && !over && !locked;
+            boolean edit=!records && manage && !over && !locked && !d.getBoolean("Recovery")
+                && !(started && mode==Restart.FOREVER);
             for (int i=0;i<5;i++) {
                 final int k=i;
                 var b=new CozyButton(cx+6+(i%3)*90,cy+3+(i/3)*19,87,17,Component.literal(Restart.NAMES[i]),
-                    mode==i?CozyButton.Style.GOLD:CozyButton.Style.CREAM,()->send(8,k));
-                b.active=edit; b.selected=!edit && mode==i; addRenderableWidget(b);
+                    mode==i?CozyButton.Style.GOLD:CozyButton.Style.CREAM,()->{ if(!started || hasShiftDown()) send(8,k); });
+                b.active=edit && !(started && k==Restart.FOREVER); b.selected=!edit && mode==i; addRenderableWidget(b);
             }
             if (records) return;
             if (mode==Restart.CUSTOM) for (int i=0;i<5;i++) {
                 final int k=i;
                 boolean on=(d.getInt("Penalties")&(1<<i))!=0;
                 var b=new CozyButton(cx+240,cy+43+i*14,33,12,Component.literal(on?"On":"Off"),
-                    on?CozyButton.Style.GREEN:CozyButton.Style.CREAM,()->send(8,10+k));
+                    on?CozyButton.Style.GREEN:CozyButton.Style.CREAM,()->{ if(!started || hasShiftDown()) send(8,10+k); });
                 b.active=edit;
                 b.selected=!edit && on;
                 addRenderableWidget(b);
@@ -186,49 +189,49 @@ public class LedgerScreen extends Screen {
         Cozy.popIn(g, openedAt, x0 + W / 2, y0 + H / 2);
         Cozy.wood(g, x0, y0, W, H);
         g.pose().pushPose();
-        g.pose().translate(x0 + 10, y0 + 10, 0);
+        g.pose().translate(x0 + 10, y0 + 8, 0);
         g.renderItem(new ItemStack(Items.CLOCK), 0, 0);
         g.pose().popPose();
-        Cozy.title(g, font, "Due Date", x0 + 30, y0 + 10);
+        Cozy.title(g, font, "Due Date", x0 + 30, y0 + 8);
         CompoundTag d = d();
         String sub = !d.getBoolean("Started") ? "Not started" : d.getBoolean("GameOver") ? "Game over" : "Bill #" + d.getInt("Term");
         if (d.getBoolean("Recovery")) sub+="   Recovery "+d.getInt("Streak")+"/3";
         String total = String.format("%,d paid", d.getLong("Total"));
         int totalWidth=Math.min(111,font.width(total));
-        fit(g,sub,x0+30,y0+21,W-72-totalWidth,Cozy.CREAM_LO);
-        fit(g,total,x0+W-36-totalWidth,y0+14,totalWidth,Cozy.CREAM_HI);
-        Cozy.card(g, x0 + 8, y0 + 54, W - 16, H - 62);
-        float slide = Math.min(1f, (Util.getMillis() - tabAt) / 160f);
         g.pose().pushPose();
-        g.pose().translate(0, tab==4 ? 0 : (1 - Cozy.easeOutBack(slide)) * 6, 0);
-        switch (tab) {
-            case 0 -> bill(g, d);
-            case 1 -> history(g, d);
-            case 2 -> team(g, d);
-            case 4 -> restartPage(g,d);
-            default -> rules(g, d);
-        }
+        g.pose().translate(x0+30,y0+19,0);
+        g.pose().scale(.875f,.875f,1);
+        fit(g,sub,0,0,(int)((W-72-totalWidth)/.875f),Cozy.CREAM_LO);
         g.pose().popPose();
-        if (display) {
-            int px = x0 + (W - 190) / 2, py = y0 + 70;
+        fit(g,total,x0+W-36-totalWidth,y0+14,totalWidth,Cozy.CREAM_HI);
+        if(!display) {
+            Cozy.card(g, x0 + 8, y0 + 54, W - 16, H - 62);
+            float slide = Math.min(1f, (Util.getMillis() - tabAt) / 160f);
             g.pose().pushPose();
-            g.pose().translate(0, 0, 50);
-            g.fill(x0 + 8, y0 + 32, x0 + W - 8, y0 + H - 8, 0xC0F4E8D2);
-            Cozy.panel(g, px, py, 190, 104, Cozy.CREAM, Cozy.CREAM_HI, Cozy.CREAM_LO);
-            Cozy.text(g, font, "Display (just for you)", px + 10, py + 8, Cozy.TEAL);
-            Cozy.text(g, font, "Pop-ups", px + 10, py + 27, Cozy.TEXT);
-            Cozy.text(g, font, "Countdown", px + 10, py + 45, Cozy.TEXT);
-            Cozy.text(g, font, "Screen flash", px + 10, py + 63, Cozy.TEXT);
-            Cozy.text(g, font, "Urgent only = 1 day left, overdue", px + 10, py + 82, Cozy.TEXT_SOFT);
-            Cozy.text(g, font, "and game over.", px + 10, py + 91, Cozy.TEXT_SOFT);
-            g.pose().popPose();
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 60);
-            for (var r : renderables) r.render(g, mx, my, pt);
+            g.pose().translate(0, tab==4 ? 0 : (1 - Cozy.easeOutBack(slide)) * 6, 0);
+            switch (tab) {
+                case 0 -> bill(g, d);
+                case 1 -> history(g, d);
+                case 2 -> team(g, d);
+                case 4 -> restartPage(g,d);
+                default -> rules(g, d);
+            }
             g.pose().popPose();
         } else {
-            for (var r : renderables) r.render(g, mx, my, pt);
+            int px=x0+28, py=y0+42;
+            Cozy.card(g,px,py,244,162);
+            Cozy.center(g,font,"Your display",px+122,py+11,Cozy.TEAL);
+            String[] labels={"Pop-ups","Countdown","Screen flash"};
+            for(int i=0;i<labels.length;i++){
+                int row=py+32+i*24;
+                Cozy.round(g,px+12,row,121,18,Cozy.CREAM_HI);
+                Cozy.text(g,font,labels[i],px+20,row+5,Cozy.TEXT);
+            }
+            Cozy.round(g,px+12,py+103,220,26,Cozy.CREAM_LO);
+            Cozy.center(g,font,"Urgent only",px+122,py+107,Cozy.TEAL);
+            centeredFit(g,"Final day, overdue and game over",px+122,py+117,208,Cozy.TEXT);
         }
+        for (var r : renderables) r.render(g, mx, my, pt);
         g.pose().popPose();
     }
 
@@ -252,7 +255,7 @@ public class LedgerScreen extends Screen {
             return;
         }
         long left = DueClientState.left();
-        float frac = left / (float) Math.max(1, d.getLong("Length"));
+        float frac = Math.clamp(left / (float) Math.max(1, d.getLong("Length")),0f,1f);
         int urgent = left < 24000 ? Cozy.RED_LO : left < 48000 ? Cozy.GOLD_LO : Cozy.TEAL;
         Cozy.text(g, font, "Time left", cx + 8, cy + 6, Cozy.TEXT_SOFT);
         g.pose().pushPose();
@@ -467,6 +470,8 @@ public class LedgerScreen extends Screen {
         fit(g,note,x+5,y+117,257,tint);
         if ((active && !over) || !d.getBoolean("Manage") || d.getBoolean("Permanent")) {
             String foot=m==2?"Lose again during recovery? +5 points, max 75%.":"Bankruptcies   "+d.getInt("Failures");
+            if(active && !over && d.getBoolean("Manage") && !d.getBoolean("Recovery") && m!=Restart.FOREVER)
+                foot="Shift-click to change future restart rules.";
             fit(g,foot,x+5,y+136,257,Cozy.TEXT);
         }
     }
@@ -488,13 +493,10 @@ public class LedgerScreen extends Screen {
         };
         Cozy.round(g,cx+6,cy+110,268,14,Cozy.CREAM_LO);
         centeredFit(g,note,cx+140,cy+113,258,Cozy.TEXT);
-        String hint=!d.getBoolean("Manage") ? "Host or op only" :
-            "Restart · "+Restart.NAMES[d.getInt("RestartMode")];
-        fit(g,"Bills 1–3",cx+7,cy+127,54,Cozy.TEAL);
-        fit(g,hint,cx+66,cy+127,106,Cozy.TEXT_SOFT);
         int[] pv=d.getIntArray("Preview");
         for(int i=0;i<Math.min(3,pv.length);i++){
             int left=cx+6+i*56;
+            centeredFit(g,"Bill "+(i+1),left+26,cy+127,52,Cozy.TEAL);
             Cozy.round(g,left,cy+138,52,12,Cozy.CREAM_HI);
             centeredFit(g,String.format("%,d",pv[i]),left+26,cy+140,48,Cozy.TEAL);
         }

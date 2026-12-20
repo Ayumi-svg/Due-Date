@@ -19,7 +19,8 @@ public final class Restart {
 
     public boolean enabled(int flag) { return (flags & flag)!=0; }
     public void configure(DueData d,int code) {
-        if (d.started || d.gameOver || locked) return;
+        if (d.gameOver || locked || recovery) return;
+        if (d.started && (mode==FOREVER || code==FOREVER)) return;
         if (code>=0 && code<NAMES.length) {
             mode=code;
             if (mode!=CUSTOM) flags=switch(mode){case 1 -> DEBT; case 2 -> 31; default -> 0;};

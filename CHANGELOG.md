@@ -1,5 +1,9 @@
 # Development history
 
+## 1.4.3
+
+Separated the first three bill previews from restart settings. Hosts and operators can Shift-click to update restart terms during eligible runs. Centered display settings, raised the bill subtitle and bounded progress bars.
+
 ## 1.4.2
 
 Added varied button sounds and a spring animation. Aligned Team totals, removed the name underline and grouped the first three bill amounts on Rules. Tightened fractions and kept large payments inside the ledger.
