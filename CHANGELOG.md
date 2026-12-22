@@ -1,5 +1,7 @@
 # Due Date 1.4.3 for Forge 1.20.1
 
+Kept ledger icons square during button presses, enlarged the settings and payment icons and adjusted team and notification item scaling.
+
 Ported the ledger, payments, rules, history, team contributions and reminders. Kept the optional Bento till integration.
 
 # Development history

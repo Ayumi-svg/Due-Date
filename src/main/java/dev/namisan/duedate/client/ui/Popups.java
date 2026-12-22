@@ -136,7 +136,7 @@ public final class Popups {
         float hop = age < 600 ? (float) Math.abs(Math.sin(age / 600f * Math.PI)) * 6 : 0;
         g.pose().pushPose();
         g.pose().translate(bx + 10, by + 10 - hop, 0);
-        g.pose().scale(2, 2, 1);
+        g.pose().scale(2, 2, 2);
         g.renderItem(icon(p.level()), 0, 0);
         g.pose().popPose();
         // title (big) + subtitle

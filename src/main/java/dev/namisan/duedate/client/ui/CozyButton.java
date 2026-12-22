@@ -81,8 +81,12 @@ public class CozyButton extends AbstractButton {
         Cozy.round(g, x + 1, y + 1, w - 2, h - 4, hover ? Cozy.blend(fill, hi, 0.35f) : fill);
         g.fill(x + 3, y + 2, x + w - 3, y + 3, hi);
 
+        // Keep item sprites square while the button shell compresses.
+        g.pose().popPose();
+        g.pose().pushPose();
+        g.pose().translate(0, Math.round(squash * 1.5f), 0);
         int textW = font.width(getMessage());
-        int iconW = icon.isEmpty() ? 0 : textW==0 ? 11 : 11+iconGap;
+        int iconW = icon.isEmpty() ? 0 : textW==0 ? 14 : 12+iconGap;
         if(textW+iconW>w-5 && textW>0) iconW=0;
         float fit=Math.min(1f,(w-4f)/Math.max(1,textW+iconW));
         g.pose().translate(cx, y+h/2f,0);
@@ -92,8 +96,9 @@ public class CozyButton extends AbstractButton {
         int ty = y + (h - 3) / 2 - 3;
         if (iconW>0) {
             g.pose().pushPose();
-            g.pose().translate(textW==0 ? x+(w-11)/2f : tx-iconW, y+(h-13)/2f, 0);
-            g.pose().scale(0.6875f, 0.6875f, 1);
+            int size = textW == 0 ? 14 : 12;
+            g.pose().translate(textW==0 ? x+(w-size)/2f : tx-iconW, y+(h-size-2)/2f, 0);
+            g.pose().scale(size/16f, size/16f, size/16f);
             g.renderItem(icon, 0, 0);
             g.pose().popPose();
         }

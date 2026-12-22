@@ -372,7 +372,7 @@ public class LedgerScreen extends Screen {
             if (i == 0 && r.getLong("Run") > 0) {
                 g.pose().pushPose();
                 g.pose().translate(nx, y + 2, 0);
-                g.pose().scale(0.9f, 0.9f, 1);
+                g.pose().scale(0.875f, 0.875f, 0.875f);
                 g.renderItem(new ItemStack(Items.GOLDEN_HELMET), 0, 0);
                 g.pose().popPose();
                 nx += 16;
