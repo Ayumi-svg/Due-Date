@@ -1,7 +1,7 @@
 package dev.namisan.duedate.client.ui;
 
 import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.client.gui.Font;
@@ -88,16 +88,19 @@ public final class Cozy {
     }
 
     /** Tiny emerald gem glyph, 5x6. */
-    private static final ResourceLocation CLOCK = new ResourceLocation("duedate", "textures/gui/clock.png");
-    private static final ResourceLocation CONTROLS = new ResourceLocation("duedate", "textures/gui/controls.png");
-
-    // Draw face-on symbols independently of the player's 3D item models.
+    // Resolve the current vanilla clock frame, then draw the item sprite
+    // without any angled GUI transform from the baked item model.
     public static void icon(GuiGraphics g, ItemStack item) {
         if (item.is(Items.CLOCK) || item.is(Items.COMPARATOR)) {
-            g.blit(item.is(Items.CLOCK) ? CLOCK : CONTROLS, 0, 0, 0, 0, 16, 16, 16, 16);
-        } else {
-            g.renderItem(item, 0, 0);
+            Minecraft mc = Minecraft.getInstance();
+            var model = mc.getItemRenderer().getModel(item, mc.level, mc.player, 0);
+            var quads = model.getQuads(null, null, net.minecraft.util.RandomSource.create(0L));
+            if (!quads.isEmpty()) {
+                g.blit(0, 0, 0, 16, 16, quads.get(0).getSprite());
+                return;
+            }
         }
+        g.renderItem(item, 0, 0);
     }
 
     public static void gem(GuiGraphics g, int x, int y) {

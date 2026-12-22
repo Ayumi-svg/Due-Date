@@ -1,6 +1,6 @@
 # Due Date 1.4.3 for Forge 1.20.1
 
-Replaced the angled clock and comparator item models with face-on UI icons in the ledger, countdown, reminders and buttons.
+Use Minecraft’s original clock and comparator sprites at square proportions throughout the UI. The clock follows world time.
 
 Kept ledger icons square during button presses, enlarged the settings and payment icons and adjusted team and notification item scaling.
 
