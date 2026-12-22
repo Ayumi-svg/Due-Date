@@ -45,7 +45,7 @@ public class DueData extends SavedData {
     public final List<Bill> history = new ArrayList<>();
 
     public static DueData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(DueData::new, DueData::load, null), "duedate");
+        return server.overworld().getDataStorage().computeIfAbsent(DueData::load, DueData::new, "duedate");
     }
 
     /** Target for term n (1-based) from the rules, rounded to a tidy number. */
@@ -97,7 +97,7 @@ public class DueData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag t, HolderLookup.Provider reg) {
+    public CompoundTag save(CompoundTag t) {
         t.putInt("FirstGoal", firstGoal); t.putInt("Growth", growth); t.putInt("Days", days); t.putInt("MaxStrikes", maxStrikes);
         t.putString("Punishment", punishment.name());
         t.putBoolean("Started", started); t.putBoolean("GameOver", gameOver);
@@ -127,7 +127,7 @@ public class DueData extends SavedData {
         return t;
     }
 
-    public static DueData load(CompoundTag t, HolderLookup.Provider reg) {
+    public static DueData load(CompoundTag t) {
         DueData d = new DueData();
         d.firstGoal = t.getInt("FirstGoal"); d.growth = t.getInt("Growth"); d.days = t.getInt("Days"); d.maxStrikes = t.getInt("MaxStrikes");
         try { d.punishment = Punishment.valueOf(t.getString("Punishment")); } catch (Exception e) { d.punishment = Punishment.STRIKES; }

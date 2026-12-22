@@ -81,8 +81,8 @@ public final class Restart {
         t.putInt("Remainder",remainder);
     }
     public void read(CompoundTag t) {
-        risk=Math.clamp(t.getInt("Risk"),0,5);
-        mode=Math.clamp(t.getInt("RestartMode"),0,CUSTOM); flags=t.getInt("Penalties")&31;
+        risk=net.minecraft.util.Mth.clamp(t.getInt("Risk"),0,5);
+        mode=net.minecraft.util.Mth.clamp(t.getInt("RestartMode"),0,CUSTOM); flags=t.getInt("Penalties")&31;
         failures=t.getInt("Failures"); lastBill=t.getInt("LastBill"); lastGap=t.getInt("LastGap");
         locked=t.getBoolean("Permanent"); recovery=t.getBoolean("Recovery");
         streak=t.getInt("Streak"); walletEpoch=t.getInt("WalletEpoch");

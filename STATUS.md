@@ -1,11 +1,11 @@
-# Due Date 1.4.3 • Pre-release
+## Forge 1.20.1 backport
 
-The ledger has configurable deadlines, punishments, restart policies and recovery. K opens the ledger. Version 1.4.2 refines the ledger, Team and Rules screens and adds local button feedback.
+Install `build/libs/duedate-forge-1.20.1-1.4.3.jar` on both client and server. Use Minecraft Java 1.20.1, Forge 47.4.10 and Java 17. Use a separate profile and a fresh 1.20.1 world. Back up existing worlds first. Opening a newer Minecraft save in 1.20.1 can cause permanent data loss.
 
-Start with DueLogic, DueData, Restart, compat/BentoCompat and client/ui/LedgerScreen under src/main/java/dev/namisan/duedate. The Bento 1.5.0 JAR in libs is a compile-only API dependency. Do not ship it inside Due Date. The current companion for runtime checks is Bento 1.12.2.
+This branch targets Forge only. The NeoForge 1.21.1 release stays on its original branch. Use the same game, loader and mod versions across players.
 
-1.4.2 verification: 14 required GameTests passed standalone and 14 passed with Bento 1.12.2 installed, including the shop penalty batch.
+Bento is optional. The development JAR under `libs` is only for compilation and paired tests. Install the regular Forge release of Bento to pay from a shop till.
 
-Checked Team with a long name at scale 2 and Rules at scales 2 and 3. All six OGG files decoded. Client used a null audio device, so listening checks are pending.
+Ported the ledger, payments, rules, history, team contributions and reminders. Kept the optional Bento till integration.
 
-1.4.3 passed 15 GameTests standalone and 15 with Bento 1.12.2. Verified the display panel, time above 100%, Rules at two GUI scales and the active Restart page. Live multiplayer not tested.
+Forge 47.4.10 verification passed all 15 server GameTests standalone and again with Bento and Housy, including the till payment and overdue penalty checks. Checked the ledger at GUI scales 2 and 3.

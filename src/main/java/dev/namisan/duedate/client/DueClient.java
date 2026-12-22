@@ -6,14 +6,13 @@ import dev.namisan.duedate.client.ui.CountdownChip;
 import dev.namisan.duedate.client.ui.Popups;
 import dev.namisan.duedate.net.DueNet;
 import net.minecraft.client.KeyMapping;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent.ClientTickEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = DueDate.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -23,16 +22,17 @@ public final class DueClient {
     @SubscribeEvent
     static void keys(RegisterKeyMappingsEvent e) {
         e.register(LEDGER_KEY);
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post t) -> {
+        MinecraftForge.EVENT_BUS.addListener((ClientTickEvent t) -> {
+            if(t.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;
             while (LEDGER_KEY.consumeClick())
-                if (net.minecraft.client.Minecraft.getInstance().player != null) PacketDistributor.sendToServer(new DueNet.Action(DueNet.OPEN, 0));
+                if (net.minecraft.client.Minecraft.getInstance().player != null) dev.namisan.duedate.net.DueNet.CHANNEL.sendToServer(new DueNet.Action(DueNet.OPEN, 0));
         });
     }
 
     @SubscribeEvent
-    static void layers(RegisterGuiLayersEvent e) {
-        e.registerAboveAll(DueDate.id("countdown"), CountdownChip::render);
-        e.registerAboveAll(DueDate.id("popups"), Popups::render);
+    static void layers(RegisterGuiOverlaysEvent e) {
+        e.registerAboveAll("countdown",(gui,g,t,w,h)->CountdownChip.render(g,t));
+        e.registerAboveAll("popups",(gui,g,t,w,h)->Popups.render(g,t));
     }
 
     private DueClient() {}

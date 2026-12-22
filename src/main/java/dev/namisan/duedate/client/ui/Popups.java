@@ -2,7 +2,6 @@ package dev.namisan.duedate.client.ui;
 
 import dev.namisan.duedate.ClientConfig;
 import net.minecraft.Util;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -90,7 +89,7 @@ public final class Popups {
         };
     }
 
-    public static void render(GuiGraphics g, DeltaTracker dt) {
+    public static void render(GuiGraphics g, float dt) {
         Minecraft mc = Minecraft.getInstance();
         long now = Util.getMillis();
         if (current == null || now - startedAt > duration(current.level())) {

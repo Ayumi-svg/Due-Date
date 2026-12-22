@@ -13,7 +13,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The bill book: this bill, past bills, and the rules (set up / change by the host or ops). */
 public class LedgerScreen extends Screen {
@@ -29,7 +28,7 @@ public class LedgerScreen extends Screen {
 
     private CompoundTag d() { return DueClientState.data == null ? new CompoundTag() : DueClientState.data; }
 
-    private void send(int action, int arg) { PacketDistributor.sendToServer(new DueNet.Action(action, arg)); }
+    private void send(int action, int arg) { dev.namisan.duedate.net.DueNet.CHANNEL.sendToServer(new DueNet.Action(action, arg)); }
 
     private void set(int field, int delta) { send(DueNet.SET, field * 1000 + delta + 500); }
 
@@ -180,11 +179,11 @@ public class LedgerScreen extends Screen {
 
     private void setTabAnimated(int t) { tab = t; tabAt = Util.getMillis(); rebuild(); }
 
-    @Override public void renderBackground(GuiGraphics g, int mx, int my, float pt) {}
+    @Override public void renderBackground(GuiGraphics g) {}
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderTransparentBackground(g);
+        super.renderBackground(g);
         g.pose().pushPose();
         Cozy.popIn(g, openedAt, x0 + W / 2, y0 + H / 2);
         Cozy.wood(g, x0, y0, W, H);
@@ -255,7 +254,7 @@ public class LedgerScreen extends Screen {
             return;
         }
         long left = DueClientState.left();
-        float frac = Math.clamp(left / (float) Math.max(1, d.getLong("Length")),0f,1f);
+        float frac = net.minecraft.util.Mth.clamp(left / (float) Math.max(1, d.getLong("Length")),0f,1f);
         int urgent = left < 24000 ? Cozy.RED_LO : left < 48000 ? Cozy.GOLD_LO : Cozy.TEAL;
         Cozy.text(g, font, "Time left", cx + 8, cy + 6, Cozy.TEXT_SOFT);
         g.pose().pushPose();

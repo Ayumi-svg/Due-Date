@@ -2,7 +2,7 @@ package dev.namisan.duedate.compat;
 
 import dev.namisan.bento.block.RegisterBlockEntity;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 /** Optional Bento hookup. Only ever touched after checking Bento is installed. */
 public final class BentoCompat {

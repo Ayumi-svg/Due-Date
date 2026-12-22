@@ -1,4 +1,13 @@
-# Due Date (NeoForge 1.21.1)
+# Due Date (Forge 1.20.1)
+
+## Forge 1.20.1 backport
+
+Install `build/libs/duedate-forge-1.20.1-1.4.3.jar` on both client and server. Use Minecraft Java 1.20.1, Forge 47.4.10 and Java 17. Use a separate profile and a fresh 1.20.1 world. Back up existing worlds first. Opening a newer Minecraft save in 1.20.1 can cause permanent data loss.
+
+This branch targets Forge only. The NeoForge 1.21.1 release stays on its original branch. Use the same game, loader and mod versions across players.
+
+Bento is optional. The development JAR under `libs` is only for compilation and paired tests. Install the regular Forge release of Bento to pay from a shop till.
+
 
 **1.4.3 · Pumpkyy · All Rights Reserved**
 
@@ -76,12 +85,12 @@ Feedback and ideas for future updates are welcome.
 Use JDK 21 and run ./gradlew build (Windows gradlew.bat build).
 The libs directory contains Bento 1.5.0 for compilation only. Players can use Due Date alone.
 Run ./gradlew runGameTestServer with an empty run/mods directory for standalone tests.
-To test integration, copy the Bento 1.12.2 JAR to run/mods and run the same task again.
+Run `./gradlew runGameTestServer -PwithBento` to include the matching development copy of Bento.
 The public upload is the Due Date JAR in build/libs.
 
 ## Pairing Due Date 1.4.3 with Bento 1.12.2
 
-Back up your save and replace older JARs. Use Minecraft 1.21.1, NeoForge 21.1.268 and Java 21. Install the same versions on client and server. Each mod also runs alone.
+Back up your save and replace older JARs. Use Minecraft 1.20.1, Forge 47.4.10 and Java 17. Install the same versions on client and server. Each mod also runs alone.
 
 ## Choose your rules
 

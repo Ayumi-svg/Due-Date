@@ -20,10 +20,10 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent.ClientTickEvent;
 
 /** Developer-only screenshot tour. Runs only with -Dduedate.devshots=true. */
 @EventBusSubscriber(modid = DueDate.MODID, value = Dist.CLIENT)
@@ -37,7 +37,8 @@ public final class DevShots {
             {"6", "MILESTONE!", "20,000 emeralds paid in total"}, {"7", "GAME OVER", "The bill collectors came for bill #9. Total paid: 8,450"}};
 
     @SubscribeEvent
-    static void tick(ClientTickEvent.Post e) {
+    static void tick(ClientTickEvent e) {
+        if(e.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;
         if (!ON) return;
         Minecraft mc = Minecraft.getInstance();
         if (wait > 0) { wait--; return; }
@@ -54,7 +55,7 @@ public final class DevShots {
                 if (!(mc.screen instanceof TitleScreen)) { if (mc.screen != null && ++wait0 > 100) mc.setScreen(new TitleScreen()); return; }
                 var settings = new LevelSettings("ddshots", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("ddshots", settings, new WorldOptions(7L, false, false),
-                        reg -> reg.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+                        reg -> reg.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
                 stage = 1;
             }
             case 1 -> { if (mc.player == null || server == null) return; wait = 60; stage = 2; }

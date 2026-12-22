@@ -21,7 +21,7 @@ public final class UiPops {
         var random=ThreadLocalRandom.current();
         int i=previous[kind]<0 ? random.nextInt(3) : (previous[kind]+1+random.nextInt(2))%3;
         previous[kind]=i;
-        var sound=SoundEvent.createVariableRangeEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("duedate","ui."+names[kind]+(i+1)));
+        var sound=SoundEvent.createVariableRangeEvent(new net.minecraft.resources.ResourceLocation("duedate","ui."+names[kind]+(i+1)));
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound,1f,volume));
         last=Util.getMillis();
     }

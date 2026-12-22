@@ -1,13 +1,13 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.150'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150'
 }
 version = '1.4.3'
 group = 'dev.namisan.duedate'
-base { archivesName = 'duedate-neoforge-1.21.1' }
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-neoForge {
-    version = '21.1.268'
+base { archivesName = 'duedate-forge-1.20.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+legacyForge {
+    version = '1.20.1-47.4.10'
     runs {
         client {
             client()
@@ -15,18 +15,21 @@ neoForge {
         }
         gameTestServer {
             type = "gameTestServer"
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'duedate'
+            systemProperty 'forge.enabledGameTestNamespaces', 'duedate'
         }
     }
     mods { duedate { sourceSet(sourceSets.main) } }
 }
 dependencies {
     // Bento is optional: compiled against, never required at runtime
-    compileOnly files('libs/bento-neoforge-1.21.1-1.5.0.jar')
+    compileOnly files('libs/bento-forge-1.20.1-1.12.2-dev.jar')
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 tasks.named('jar') {
     from('LICENSE')
-    exclude '**/DevShots*.class', '**/DueTests*.class', 'data/duedate/structure/floor.nbt'
+    exclude '**/DevShots*.class', '**/DueTests*.class', 'data/duedate/structures/floor.nbt'
+}
+if (project.hasProperty('withBento')) {
+    dependencies { runtimeOnly files('libs/bento-forge-1.20.1-1.12.2-dev.jar') }
 }

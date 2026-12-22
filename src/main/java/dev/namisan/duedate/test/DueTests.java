@@ -11,13 +11,25 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Due Date state is world-wide, so every test gets its own batch (they run one after another). */
 @GameTestHolder(DueDate.MODID)
 @PrefixGameTestTemplate(false)
 public class DueTests {
+    // Forge installs network handlers when a player joins. The vanilla test helper
+    // passes a connection without a channel, which fails during the Forge handshake.
+    private static net.minecraft.server.level.ServerPlayer connectedPlayer(GameTestHelper h) {
+        var server=h.getLevel().getServer();
+        var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"test-mock-player");
+        var player=new net.minecraft.server.level.ServerPlayer(server,h.getLevel(),profile);
+        var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection,player);
+        return player;
+    }
+
     private static DueData fresh(GameTestHelper h, DueData.Preset preset) {
         MinecraftServer s = h.getLevel().getServer();
         DueData d = DueData.get(s);
@@ -41,7 +53,7 @@ public class DueTests {
         int first = d.target;
         double scale = dev.namisan.duedate.compat.BentoCompat.priceScale();
         h.assertTrue(first == (int) Math.round(300 * scale / 10.0) * 10, "Normal's first bill should be 300 x Bento's price scale, got " + first);
-        var p = h.makeMockServerPlayerInLevel();
+        var p = connectedPlayer(h);
         p.getInventory().add(new ItemStack(Items.EMERALD, first - 300 + 64));
         p.getInventory().add(new ItemStack(Items.EMERALD_BLOCK, 32)); // 288
         int paid = DueLogic.payFromInventory(p, Integer.MAX_VALUE);
@@ -55,7 +67,7 @@ public class DueTests {
     @GameTest(template = "floor", batch = "dd_partial", timeoutTicks = 40)
     public static void partialPaymentWithBlocksGivesChange(GameTestHelper h) {
         DueData d = fresh(h, DueData.PRESETS[1]);
-        var p = h.makeMockServerPlayerInLevel();
+        var p = connectedPlayer(h);
         p.getInventory().add(new ItemStack(Items.EMERALD_BLOCK, 1));
         int paid = DueLogic.payFromInventory(p, 4);
         h.assertTrue(paid == 4 && d.paid == 4, "should pay exactly 4");
@@ -76,7 +88,7 @@ public class DueTests {
         skipPastDeadline(h, d);
         skipPastDeadline(h, d);
         h.assertTrue(d.gameOver, "third strike is game over");
-        var p = h.makeMockServerPlayerInLevel();
+        var p = connectedPlayer(h);
         DueLogic.onJoin(p);
         h.assertTrue(p.gameMode.getGameModeForPlayer() == GameType.SPECTATOR, "players joining a lost world are spectators");
         d.gameOver = false; d.started = false;
@@ -143,7 +155,7 @@ public class DueTests {
         h.setBlock(rp, dev.namisan.bento.BentoRegistry.REGISTER.get().defaultBlockState());
         var reg = (dev.namisan.bento.block.RegisterBlockEntity) h.getBlockEntity(rp);
         reg.bonus(120); // Credit through the normal earnings path after any historical settlements.
-        var p = h.makeMockServerPlayerInLevel();
+        var p = connectedPlayer(h);
         p.moveTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(8, 2, 6)));
         h.assertTrue(dev.namisan.duedate.compat.BentoCompat.tillNear(p) == 120, "should see the till");
         d.gameOver = true;
@@ -198,9 +210,9 @@ public class DueTests {
     public static void restartRestoresAffectedPlayersOnly(GameTestHelper h) {
         var s = h.getLevel().getServer();
         DueData d = fresh(h, DueData.PRESETS[2]);
-        var p = h.makeMockServerPlayerInLevel();
+        var p = connectedPlayer(h);
         p.setGameMode(GameType.ADVENTURE);
-        var observer = h.makeMockServerPlayerInLevel();
+        var observer = connectedPlayer(h);
         observer.setGameMode(GameType.SPECTATOR);
         skipPastDeadline(h, d);
         DueLogic.onJoin(p);
@@ -249,7 +261,7 @@ public class DueTests {
         DueLogic.start(s);
         d.restart.configure(d,0);
         var reg=h.getLevel().registryAccess();
-        var copy=DueData.load(d.save(new net.minecraft.nbt.CompoundTag(),reg),reg);
+        var copy=DueData.load(d.save(new net.minecraft.nbt.CompoundTag()));
         h.assertTrue(copy.gameOver && copy.restart.locked && copy.restart.mode==3,"permanent lock");
         d.restart.locked=false; d.gameOver=false; d.started=false;
         h.succeed();
@@ -263,7 +275,7 @@ public class DueTests {
         d.restart.configure(d,4);
         d.restart.configure(d,10);
         d.restart.configure(d,11);
-        var p=h.makeMockServerPlayerInLevel();
+        var p=connectedPlayer(h);
         DueLogic.start(s);
         int base=d.target;
         p.getInventory().add(new ItemStack(Items.EMERALD_BLOCK,2));

@@ -3,7 +3,6 @@ package dev.namisan.duedate.client.ui;
 import dev.namisan.duedate.ClientConfig;
 import dev.namisan.duedate.client.DueClientState;
 import net.minecraft.Util;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,7 +12,7 @@ import net.minecraft.world.item.Items;
 
 /** Small countdown in the top-right: bill number, time left, and how much is paid. Turns red when it's close. */
 public final class CountdownChip {
-    public static void render(GuiGraphics g, DeltaTracker dt) {
+    public static void render(GuiGraphics g, float dt) {
         Minecraft mc = Minecraft.getInstance();
         CompoundTag d = DueClientState.data;
         if (d == null || mc.options.hideGui || mc.player == null || !ClientConfig.CHIP.get()) return;

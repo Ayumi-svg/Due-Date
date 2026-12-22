@@ -7,62 +7,52 @@ import dev.namisan.duedate.compat.BentoCompat;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 public final class DueNet {
-    public record State(CompoundTag data, boolean open) implements CustomPacketPayload {
-        public static final Type<State> TYPE = new Type<>(DueDate.id("state"));
-        public static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.composite(
-                ByteBufCodecs.COMPOUND_TAG, State::data, ByteBufCodecs.BOOL, State::open, State::new);
-        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-    }
+    public record State(CompoundTag data, boolean open) {}
 
     /** level: 0 new bill, 1-3 warnings (amber, orange, red), 4 paid, 5 overdue, 6 milestone, 7 game over */
-    public record Popup(int level, String title, String sub, int amount) implements CustomPacketPayload {
-        public static final Type<Popup> TYPE = new Type<>(DueDate.id("popup"));
-        public static final StreamCodec<ByteBuf, Popup> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Popup::level, ByteBufCodecs.stringUtf8(64), Popup::title,
-                ByteBufCodecs.stringUtf8(160), Popup::sub, ByteBufCodecs.VAR_INT, Popup::amount, Popup::new);
-        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-    }
+    public record Popup(int level, String title, String sub, int amount) {}
 
-    public record Action(int action, int arg) implements CustomPacketPayload {
-        public static final Type<Action> TYPE = new Type<>(DueDate.id("action"));
-        public static final StreamCodec<ByteBuf, Action> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Action::action, ByteBufCodecs.INT, Action::arg, Action::new);
-        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-    }
+    public record Action(int action, int arg) {}
 
     public static final int PAY = 0, PAY_TILL = 1, PRESET = 2, SET = 3, START = 4, RESET = 5, OPEN = 6, REFRESH = 7;
     /** SET fields: arg = field * 1000 + (delta + 500) */
     public static final int F_GOAL = 0, F_GROWTH = 1, F_DAYS = 2, F_PUNISH = 3, F_STRIKES = 4;
 
-    public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("2");
-        r.playToClient(State.TYPE, State.CODEC, DueNet::onState);
-        r.playToClient(Popup.TYPE, Popup.CODEC, DueNet::onPopup);
-        r.playToServer(Action.TYPE, Action.CODEC, DueNet::onAction);
+    public static final net.minecraftforge.network.simple.SimpleChannel CHANNEL =
+        net.minecraftforge.network.NetworkRegistry.newSimpleChannel(DueDate.id("main"),()->"1","1"::equals,"1"::equals);
+    static void send(ServerPlayer p,Object msg){
+        CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->p),msg);
     }
-
-    private static void onState(State s, IPayloadContext ctx) {
+    public static void register(){
+        CHANNEL.messageBuilder(State.class,0,net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT)
+            .encoder((m,b)->{b.writeNbt(m.data);b.writeBoolean(m.open);})
+            .decoder(b->new State(b.readNbt(),b.readBoolean()))
+            .consumerMainThread((m,c)->onState(m,c.get())).add();
+        CHANNEL.messageBuilder(Popup.class,1,net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT)
+            .encoder((m,b)->{b.writeVarInt(m.level);b.writeUtf(m.title,64);b.writeUtf(m.sub,160);b.writeVarInt(m.amount);})
+            .decoder(b->new Popup(b.readVarInt(),b.readUtf(64),b.readUtf(160),b.readVarInt()))
+            .consumerMainThread((m,c)->onPopup(m,c.get())).add();
+        CHANNEL.messageBuilder(Action.class,2,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER)
+            .encoder((m,b)->{b.writeVarInt(m.action);b.writeInt(m.arg);})
+            .decoder(b->new Action(b.readVarInt(),b.readInt()))
+            .consumerMainThread((m,c)->onAction(m,c.get())).add();
+    }
+    private static void onState(State s, net.minecraftforge.network.NetworkEvent.Context ctx) {
         if (FMLEnvironment.dist.isClient()) ctx.enqueueWork(() -> dev.namisan.duedate.client.DueClientState.receive(s.data(), s.open()));
     }
 
-    private static void onPopup(Popup p, IPayloadContext ctx) {
+    private static void onPopup(Popup p, net.minecraftforge.network.NetworkEvent.Context ctx) {
         if (FMLEnvironment.dist.isClient()) ctx.enqueueWork(() -> dev.namisan.duedate.client.ui.Popups.show(p.level(), p.title(), p.sub()));
     }
 
-    private static void onAction(Action a, IPayloadContext ctx) {
+    private static void onAction(Action a, net.minecraftforge.network.NetworkEvent.Context ctx) {
         ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer p)) return;
+            ServerPlayer p=ctx.getSender(); if(p==null)return;
             MinecraftServer s = p.server;
             DueData d = DueData.get(s);
             boolean manage = DueLogic.canManage(p);
@@ -171,8 +161,8 @@ public final class DueNet {
     public static void sync(ServerPlayer p) { sync(p, false); }
 
     public static void sync(ServerPlayer p, boolean open) {
-        if (p.connection == null || !p.connection.hasChannel(State.TYPE)) return;
-        PacketDistributor.sendToPlayer(p, new State(snapshot(p), open));
+        if (p.connection == null) return;
+        send(p, new State(snapshot(p), open));
     }
 
     public static void syncAll(MinecraftServer s) {
@@ -182,7 +172,7 @@ public final class DueNet {
     public static void popupAll(MinecraftServer s, int level, String title, String sub, int amount) {
         Popup pop = new Popup(level, title, sub, amount);
         for (ServerPlayer p : s.getPlayerList().getPlayers())
-            if (p.connection != null && p.connection.hasChannel(Popup.TYPE)) PacketDistributor.sendToPlayer(p, pop);
+            if (p.connection != null) send(p, pop);
         DueDate.LOG.info("[Due Date] {} - {}", title, sub);
     }
 
