@@ -1,6 +1,9 @@
 package dev.namisan.duedate.client.ui;
 
 import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -85,6 +88,18 @@ public final class Cozy {
     }
 
     /** Tiny emerald gem glyph, 5x6. */
+    private static final ResourceLocation CLOCK = new ResourceLocation("duedate", "textures/gui/clock.png");
+    private static final ResourceLocation CONTROLS = new ResourceLocation("duedate", "textures/gui/controls.png");
+
+    // Draw face-on symbols independently of the player's 3D item models.
+    public static void icon(GuiGraphics g, ItemStack item) {
+        if (item.is(Items.CLOCK) || item.is(Items.COMPARATOR)) {
+            g.blit(item.is(Items.CLOCK) ? CLOCK : CONTROLS, 0, 0, 0, 0, 16, 16, 16, 16);
+        } else {
+            g.renderItem(item, 0, 0);
+        }
+    }
+
     public static void gem(GuiGraphics g, int x, int y) {
         g.fill(x + 1, y, x + 4, y + 1, EMERALD_HI);
         g.fill(x, y + 1, x + 5, y + 4, EMERALD);

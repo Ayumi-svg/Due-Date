@@ -1,5 +1,7 @@
 ## Forge 1.20.1 backport
 
+Replaced the angled clock and comparator item models with face-on UI icons in the ledger, countdown, reminders and buttons.
+
 Kept ledger icons square during button presses, enlarged the settings and payment icons and adjusted team and notification item scaling.
 
 Install `build/libs/duedate-forge-1.20.1-1.4.3.jar` on both client and server. Use Minecraft Java 1.20.1, Forge 47.4.10 and Java 17. Use a separate profile and a fresh 1.20.1 world. Back up existing worlds first. Opening a newer Minecraft save in 1.20.1 can cause permanent data loss.

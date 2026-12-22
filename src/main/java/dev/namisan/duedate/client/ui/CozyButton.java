@@ -99,7 +99,7 @@ public class CozyButton extends AbstractButton {
             int size = textW == 0 ? 14 : 12;
             g.pose().translate(textW==0 ? x+(w-size)/2f : tx-iconW, y+(h-size-2)/2f, 0);
             g.pose().scale(size/16f, size/16f, size/16f);
-            g.renderItem(icon, 0, 0);
+            Cozy.icon(g, icon);
             g.pose().popPose();
         }
         if (s != null && s.shadow) g.drawString(font, getMessage(), tx + 1, ty + 1, Cozy.darken(lo, 0.25f), false);

@@ -55,7 +55,7 @@ public final class CountdownChip {
         g.pose().pushPose();
         g.pose().translate(x + 4, y + 3, 0);
         g.pose().scale(0.75f, 0.75f, 1);
-        g.renderItem(new ItemStack(Items.CLOCK), 0, 0);
+        Cozy.icon(g, new ItemStack(Items.CLOCK));
         g.pose().popPose();
         int txt = red ? Cozy.TEXT_LIGHT : Cozy.TEXT;
         g.drawString(font, "#" + d.getInt("Term") + "  " + DueClientState.format(left), x + 19, y + 5, txt, false);

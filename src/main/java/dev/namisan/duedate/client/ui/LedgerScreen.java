@@ -189,7 +189,7 @@ public class LedgerScreen extends Screen {
         Cozy.wood(g, x0, y0, W, H);
         g.pose().pushPose();
         g.pose().translate(x0 + 10, y0 + 8, 0);
-        g.renderItem(new ItemStack(Items.CLOCK), 0, 0);
+        Cozy.icon(g, new ItemStack(Items.CLOCK));
         g.pose().popPose();
         Cozy.title(g, font, "Due Date", x0 + 30, y0 + 8);
         CompoundTag d = d();

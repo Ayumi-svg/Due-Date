@@ -137,7 +137,7 @@ public final class Popups {
         g.pose().pushPose();
         g.pose().translate(bx + 10, by + 10 - hop, 0);
         g.pose().scale(2, 2, 2);
-        g.renderItem(icon(p.level()), 0, 0);
+        Cozy.icon(g, icon(p.level()));
         g.pose().popPose();
         // title (big) + subtitle
         g.pose().pushPose();
