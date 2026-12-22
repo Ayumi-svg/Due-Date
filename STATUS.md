@@ -1,6 +1,6 @@
 ## Forge 1.20.1 backport
 
-Use Minecraft’s original clock and comparator sprites at square proportions throughout the UI. The clock follows world time.
+Draw the active resource pack’s clock and comparator textures directly in square slots. The clock follows Minecraft’s time property.
 
 Kept ledger icons square during button presses, enlarged the settings and payment icons and adjusted team and notification item scaling.
 

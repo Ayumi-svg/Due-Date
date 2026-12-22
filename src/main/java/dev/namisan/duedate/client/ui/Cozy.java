@@ -2,6 +2,8 @@ package dev.namisan.duedate.client.ui;
 
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.client.gui.Font;
@@ -88,19 +90,28 @@ public final class Cozy {
     }
 
     /** Tiny emerald gem glyph, 5x6. */
-    // Resolve the current vanilla clock frame, then draw the item sprite
-    // without any angled GUI transform from the baked item model.
+    private static final ResourceLocation TIME = new ResourceLocation("minecraft", "time");
+    private static final ResourceLocation COMPARATOR = new ResourceLocation("minecraft", "textures/item/comparator.png");
+    private static final ResourceLocation[] CLOCK = java.util.stream.IntStream.range(0, 64)
+            .mapToObj(i -> new ResourceLocation("minecraft", "textures/item/clock_" + (i < 10 ? "0" : "") + i + ".png"))
+            .toArray(ResourceLocation[]::new);
+
+    // Read the pack's flat item artwork directly. A custom model's first quad
+    // can be a side face, and its GUI transform may tilt the whole item.
     public static void icon(GuiGraphics g, ItemStack item) {
-        if (item.is(Items.CLOCK) || item.is(Items.COMPARATOR)) {
+        ResourceLocation texture = null;
+        if (item.is(Items.COMPARATOR)) {
+            texture = COMPARATOR;
+        } else if (item.is(Items.CLOCK)) {
             Minecraft mc = Minecraft.getInstance();
-            var model = mc.getItemRenderer().getModel(item, mc.level, mc.player, 0);
-            var quads = model.getQuads(null, null, net.minecraft.util.RandomSource.create(0L));
-            if (!quads.isEmpty()) {
-                g.blit(0, 0, 0, 16, 16, quads.get(0).getSprite());
-                return;
+            var time = ItemProperties.getProperty(Items.CLOCK, TIME);
+            if (time != null) {
+                float phase = time.call(item, mc.level, mc.player, 0);
+                texture = CLOCK[Math.round(phase * 64) & 63];
             }
         }
-        g.renderItem(item, 0, 0);
+        if (texture == null) g.renderItem(item, 0, 0);
+        else g.blit(texture, 0, 0, 0, 0, 16, 16, 16, 16);
     }
 
     public static void gem(GuiGraphics g, int x, int y) {
