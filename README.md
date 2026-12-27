@@ -9,7 +9,7 @@ This branch targets Forge only. The NeoForge 1.21.1 release stays on its origina
 Bento is optional. The development JAR under `libs` is only for compilation and paired tests. Install the regular Forge release of Bento to pay from a shop till.
 
 
-**1.4.3 · Pumpkyy · All Rights Reserved**
+**1.4.3 · Pumpkyy · GPL-3.0-only**
 
 Your world owes emeralds. Pay each bill before its due date, or face the consequences.
 Every bill is bigger than the last, forever. Works on its own; with **Bento** installed you can
@@ -78,7 +78,7 @@ pop-up shows the moment you beat it. Single bills are capped at 1,000,000,000.
 Days are Minecraft days (sleeping skips time, so it counts).
 
 ## Planned first public release
-Due Date 1.4.3 by Pumpkyy. All Rights Reserved. See LICENSE.
+Due Date 1.4.3 by Pumpkyy. GPL-3.0-only. See LICENSE.
 Feedback and ideas for future updates are welcome.
 
 ## Development
