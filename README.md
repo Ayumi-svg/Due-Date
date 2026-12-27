@@ -1,5 +1,7 @@
 # Due Date (NeoForge 1.21.1)
 
+[About the development of this mod](#development-transparency)
+
 ## Supported versions
 
 - [NeoForge 1.21.1 (Java 21)](https://github.com/Ayumi-svg/Due-Date/tree/main)
@@ -13,9 +15,8 @@ Your world owes emeralds. Pay each bill before its due date, or face the consequ
 Every bill is bigger than the last, forever. Works on its own; with **Bento** installed you can
 pay straight from your shop's till.
 
-Works independently. For a shop economy with recurring bills, pair it with [Bento](https://github.com/Ayumi-svg/Bento).
+For a shop economy with recurring bills, pair it with [Bento](https://github.com/Ayumi-svg/Bento).
 [Team standings](docs/team.png) · [Rules preview](docs/rules.png) · [Display](docs/display.png) · [Bill](docs/bill.png) · [Restart](docs/restart.png)
-
 
 [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -126,3 +127,17 @@ Three consecutive on-time bills end recovery and reset escalation. A miss breaks
 ## Quick playtest
 
 In a test world, hire staff, keep 100 emeralds in the till and select Game Over with Ruthless. Miss the first deadline using the operator command /duedate skipday as needed. Accept the settlement. Check for 50 in the till, no hired staff, the inherited balance, and deductions on sales. Pay three consecutive bills and check for full sales proceeds. Test No restarts separately.
+
+## Development Transparency
+
+Hi! I'm Pumpkyy, just a college student who really enjoys playing Minecraft and creating little things for the game. :>
+
+These mods were originally made for my personal gameplay. My boyfriend and I play a lot of Minecraft together, and I've always wanted our modpacks to have a little more purpose, something that gives us a reason to keep playing and working towards things together. I tried looking for existing mods that offered the mechanics I wanted, but I couldn't quite find what I was looking for, so I thought, why not try making my own?
+
+I also want to be transparent about the development process. I used AI tools, particularly Astra 6.3, to help me with a significant part of the coding and implementation. I personally worked on the GUIs, layered the sound effects, planned the gameplay mechanics, and spent a lot of time experimenting, testing, and making little adjustments to get the experience I wanted.
+
+I'm still learning, and I'm definitely not an experienced mod developer. These projects were never made with profit as their main goal. I originally just wanted something fun for me and my boyfriend to play, but somewhere along the way, I thought it would be nice to share them with other people who might enjoy the same kind of gameplay.
+
+There will probably be bugs and things that could be done better, but I genuinely want to keep improving these mods. I'm always open to constructive feedback and suggestions, and I hope to learn a lot from the community along the way.
+
+Thank you so much for giving my little projects a chance. It genuinely means a lot to me that something I made for our own Minecraft worlds could become part of someone else's. 🧡
