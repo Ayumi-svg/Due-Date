@@ -1,0 +1,13 @@
+Due Date 1.4.3
+Copyright (C) 2026 Pumpkyy and respective contributors
+
+Original Due Date software is licensed under the GNU General Public License,
+version 3 only (SPDX: GPL-3.0-only). See LICENSE for the full license text.
+
+Third-party materials, including any third-party artwork and audio, retain
+their respective licenses; this notice does not grant rights in those
+materials or override their terms. Preserve all applicable notices.
+
+Corresponding source for the release must be made available in accordance
+with GPLv3 when distributing the modified release.
+Source project: https://github.com/Ayumi-svg/Due-Date
