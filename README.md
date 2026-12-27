@@ -1,10 +1,17 @@
 # Due Date (Forge 1.20.1)
 
-## Forge 1.20.1 backport
+## Supported versions
+
+- [NeoForge 1.21.1 (Java 21)](https://github.com/Ayumi-svg/Due-Date/tree/main)
+- [Forge 1.20.1 (Java 17)](https://github.com/Ayumi-svg/Due-Date/tree/forge-1.20.1)
+
+Both versions are supported. Choose the branch matching your Minecraft version and mod loader.
+
+## Forge 1.20.1 release
 
 Install `build/libs/duedate-forge-1.20.1-1.4.3.jar` on both client and server. Use Minecraft Java 1.20.1, Forge 47.4.10 and Java 17. Use a separate profile and a fresh 1.20.1 world. Back up existing worlds first. Opening a newer Minecraft save in 1.20.1 can cause permanent data loss.
 
-This branch targets Forge only. The NeoForge 1.21.1 release stays on its original branch. Use the same game, loader and mod versions across players.
+This branch targets Forge only. The NeoForge 1.21.1 release is on the main branch. Use the same game, loader and mod versions across players.
 
 Bento is optional. The development JAR under `libs` is only for compilation and paired tests. Install the regular Forge release of Bento to pay from a shop till.
 
