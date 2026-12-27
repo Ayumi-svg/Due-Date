@@ -1,5 +1,12 @@
 # Due Date (NeoForge 1.21.1)
 
+## Supported versions
+
+- [NeoForge 1.21.1 (Java 21)](https://github.com/Ayumi-svg/Due-Date/tree/main)
+- [Forge 1.20.1 (Java 17)](https://github.com/Ayumi-svg/Due-Date/tree/forge-1.20.1)
+
+Both versions are supported. Choose the branch matching your Minecraft version and mod loader.
+
 **1.4.3 · Pumpkyy · GPL-3.0-only**
 
 Your world owes emeralds. Pay each bill before its due date, or face the consequences.
